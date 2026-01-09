@@ -44,6 +44,16 @@ public class CountMinSketch {
         return ((int) hash) % width;
     }
 
+    public void addLong(long item) {
+        addLong(item, 1);
+    }
+
+    public void addLong(long item, long count) {
+        for (int i = 0; i < depth; i++) {
+            table[i][hash(item, i)] += count;
+        }
+    }
+
     public long estimateCount(long item) {
         long res = Long.MAX_VALUE;
         for (int i = 0; i < depth; i++) {
