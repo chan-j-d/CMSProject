@@ -53,7 +53,7 @@ public class CountMinSketch {
             table[i][hash(item, i)] += count;
         }
 
-        totalCount += totalCount;
+        totalCount += count;
     }
 
     public long estimateCount(long item) {
