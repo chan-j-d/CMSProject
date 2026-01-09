@@ -52,6 +52,8 @@ public class CountMinSketch {
         for (int i = 0; i < depth; i++) {
             table[i][hash(item, i)] += count;
         }
+
+        totalCount += totalCount;
     }
 
     public long estimateCount(long item) {
