@@ -7,7 +7,7 @@ import java.util.Random;
  * I copied the implementation from the following repository to speed things up.
  * https://github.com/apache/spark/blob/v4.1.0/common/sketch/src/main/java/org/apache/spark/util/sketch/CountMinSketchImpl.java
  */
-public class CountMinSketch {
+public class CountMinSketch implements FrequencyEstimator {
     private static final long PRIME_MODULUS = (1L << 31) - 1;
 
     private final int depth;
@@ -29,10 +29,12 @@ public class CountMinSketch {
         }
     }
 
+    @Override
     public int getDepth() {
         return depth;
     }
 
+    @Override
     public int getWidth() {
         return width;
     }
@@ -44,10 +46,12 @@ public class CountMinSketch {
         return ((int) hash) % width;
     }
 
+    @Override
     public void addLong(long item) {
         addLong(item, 1);
     }
 
+    @Override
     public void addLong(long item, long count) {
         for (int i = 0; i < depth; i++) {
             table[i][hash(item, i)] += count;
@@ -56,6 +60,7 @@ public class CountMinSketch {
         totalCount += count;
     }
 
+    @Override
     public long estimateCount(long item) {
         long res = Long.MAX_VALUE;
         for (int i = 0; i < depth; i++) {
