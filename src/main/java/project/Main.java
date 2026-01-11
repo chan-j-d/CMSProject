@@ -2,45 +2,24 @@ package project;
 
 import java.util.HashMap;
 
+import static project.Distribution.SKEW;
+import static project.Distribution.UNIFORM;
+
 public class Main {
 
-    private static final int SEED = 1000;
+    private static final int SEED = 77;
 
     public static void main() {
-        long maxCount = (long) 1e3;
-        long M = (long) 1e4; // number of unique items
-        int width = (int) 1e3;
-        int depth = 5;
-        DataStream ds = new DataStream(M, maxCount, SEED);
+        long totalCount = (long) 1e8;
+        long distFactor = (long) 100; // relates to number of unique items
+        int width = (int) 1e5;
+        int depth = 1;
+        Distribution dist = SKEW;
+        double errorThreshold = Math.exp(1) / width;
         CountMinSketch cms = new CountMinSketch(depth, width, SEED);
-        HashMap<Long, Long> accurateCountMap = new HashMap<>();
-        long itemCount = 0;
-        long N = 0;
-        while (ds.hasNext()) {
-            Pair<Long, Long> itemCountPair = ds.next();
-            long item = itemCountPair.first();
-            long count = itemCountPair.second();
-            if (!accurateCountMap.containsKey(item)) {
-                itemCount += 1;
-            }
-            N += count;
-            accurateCountMap.compute(item, (k, v) -> (v == null) ? count : v + count);
-            cms.addLong(item, count);
-        }
-
-        long totalError = 0;
-        long hugeErrorCount = 0;
-        for (long key : accurateCountMap.keySet()) {
-            if (key < 100) {
-                System.out.println(accurateCountMap.get(key) + " " + cms.estimateCount(key));
-            }
-            long diff = Math.abs(accurateCountMap.get(key) - cms.estimateCount(key));
-            totalError += Math.abs(diff);
-            hugeErrorCount += diff > (1.5 * N / width) ? 1 : 0;
-        }
-        double averageError = (double) totalError / itemCount;
-        double fractionOfHugeError = (double) hugeErrorCount / itemCount;
-        System.out.println((1.5 * N / width) + " " + hugeErrorCount);
-        System.out.println("Average Error: " + averageError + "\nFraction of Huge Error: "  + fractionOfHugeError);
+        StreamTest.test(cms, distFactor, totalCount, SEED, errorThreshold, dist, true);
+        C2Cms c2cms = new C2Cms(depth, (int) 1e2, (int) 1e4, 4, width, SEED);
+        StreamTest.test(c2cms, distFactor, totalCount, SEED, errorThreshold, dist, true);
+        System.out.println("Final Width: " + c2cms.getWidth());
     }
 }
