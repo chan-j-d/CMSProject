@@ -1,11 +1,12 @@
 package project;
 
+import java.util.Arrays;
 import java.util.Random;
 
 /**
  * Attempt at challenge 2.
  */
-public class C2Cms {
+public class C2Cms implements FrequencyEstimator {
     private static final long PRIME_MODULUS = (1L << 31) - 1;
 
     private final int depth;
@@ -18,14 +19,16 @@ public class C2Cms {
     private final int widthFactor;
     private long totalCount;
     private long currentCount;
+    private final int maxWidth;
 
-    public C2Cms(int depth, int startingWidth, int baseThreshold, int widthFactor, int seed) {
+    public C2Cms(int depth, int startingWidth, int baseThreshold, int widthFactor, int maxWidth, int seed) {
         this.depth = depth;
         this.width = startingWidth;
         this.startingWidth = startingWidth;
         this.baseThreshold = threshold;
         this.threshold = baseThreshold;
         this.widthFactor = widthFactor;
+        this.maxWidth = maxWidth;
 
         this.table = new long[depth][width];
         this.hashA = new long[depth];
@@ -36,10 +39,12 @@ public class C2Cms {
         }
     }
 
+    @Override
     public int getDepth() {
         return depth;
     }
 
+    @Override
     public int getWidth() {
         return width;
     }
@@ -55,10 +60,12 @@ public class C2Cms {
         return ((int) hash) % width;
     }
 
+    @Override
     public void addLong(long item) {
         addLong(item, 1);
     }
 
+    @Override
     public void addLong(long item, long count) {
         for (int i = 0; i < depth; i++) {
             table[i][hash(item, i)] += count;
@@ -70,12 +77,15 @@ public class C2Cms {
     }
 
     private void checkAndUpdateTable() {
+        if (width >= maxWidth) {
+            return;
+        }
         if (currentCount > threshold) {
             long[][] newTable = new long[depth][width * widthFactor];
             for (int i = 0; i < depth; i++) {
                 for (int j = 0; j < width; j++) {
                     for (int k = 0; k < widthFactor; k++) {
-                        newTable[i][j + k * width] = newTable[i][j];
+                        newTable[i][j + k * width] = table[i][j];
                     }
                 }
             }
@@ -86,6 +96,7 @@ public class C2Cms {
         }
     }
 
+    @Override
     public long estimateCount(long item) {
         long res = Long.MAX_VALUE;
         for (int i = 0; i < depth; i++) {
