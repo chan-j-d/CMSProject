@@ -4,7 +4,7 @@ import java.util.HashMap;
 
 public class StreamTest {
 
-    public static void test(FrequencyEstimator fe, long scaling, long totalCount, int seed, double errorThreshold,
+    public static void test(FrequencyEstimator fe, long scaling, long totalCount, int seed, double errorThresholdFactor,
                             Distribution dist, boolean toPreviewKeys) {
         DataStream ds = new DataStream(scaling, totalCount, dist, seed);
         HashMap<Long, Long> accurateCountMap = new HashMap<>();
@@ -22,18 +22,19 @@ public class StreamTest {
 
         long totalError = 0;
         long hugeErrorCount = 0;
+        double errorThreshold = N * errorThresholdFactor / fe.getWidth();
         for (long key : accurateCountMap.keySet()) {
-            if (toPreviewKeys && key < 100) {
-                System.out.println(accurateCountMap.get(key) + " " + fe.estimateCount(key));
-            }
+//            if (toPreviewKeys && key < 100) {
+//                System.out.println(accurateCountMap.get(key) + " " + fe.estimateCount(key));
+//            }
             long diff = Math.abs(accurateCountMap.get(key) - fe.estimateCount(key));
             totalError += Math.abs(diff);
-            hugeErrorCount += diff > N * errorThreshold ? 1 : 0;
+            hugeErrorCount += diff > errorThreshold ? 1 : 0;
         }
         System.out.println("Total number of items: " + N + ", No. Unique Items: " + accurateCountMap.keySet().size());
         double averageError = (double) totalError / itemCount;
         double fractionOfHugeError = (double) hugeErrorCount / itemCount;
-        System.out.println(N * errorThreshold + " " + hugeErrorCount);
+        System.out.println(errorThreshold + " " + hugeErrorCount);
         System.out.println("Average Error: " + averageError + "\nFraction of Huge Error: "  + fractionOfHugeError);
     }
 }

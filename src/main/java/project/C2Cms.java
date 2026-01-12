@@ -21,7 +21,8 @@ public class C2Cms implements FrequencyEstimator {
     private long currentCount;
     private final int maxWidth;
 
-    public C2Cms(int depth, int startingWidth, int baseThreshold, int widthFactor, int maxWidth, int seed) {
+    public C2Cms(int depth, int startingWidth, int baseThreshold, int thresholdMultiplier,
+                 int widthFactor, int maxWidth, int seed) {
         this.depth = depth;
         this.width = startingWidth;
         this.startingWidth = startingWidth;
